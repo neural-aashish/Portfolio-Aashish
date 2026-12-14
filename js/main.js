@@ -565,11 +565,11 @@
      ===================================================================== */
   const RIG = { hipX: 20, thigh: 92, shin: 90, shX: 48, shY: -120, upper: 60, fore: 58, neckY: -138, head: .9 };
   const POSES = {
-    sit:   { torso: 0, head: -4, thL: 54, thR: 64, thS: .72, shL: 4,   shR: -16,  uaL: 22,  faL: 140, uaR: 30,  faR: 76,  fsL: 1, fsR: 1,   wind: 0,  free: 0, str: 0 },
-    fall:  { torso: 0, head: -8, thL: 26, thR: 40, thS: 1,   shL: -20, shR: 14,  uaL: 122, faL: 152, uaR: 132, faR: 100, fsL: 1, fsR: 1,   wind: 1,  free: 1, str: 162 },
-    brace: { torso: 0, head: 4,  thL: 10, thR: 10, thS: 1,   shL: 4,   shR: 4,   uaL: 80,  faL: 96,  uaR: 80,  faR: 96,  fsL: 1, fsR: 1,   wind: .6, free: 0, str: 120 },
-    squat: { torso: 0, head: 10, thL: 64, thR: 64, thS: 1,   shL: -24, shR: -24, uaL: 50,  faL: 64,  uaR: 50,  faR: 64,  fsL: 1, fsR: 1,   wind: 0,  free: 0, str: 20 },
-    cheer: { torso: 0, head: -5, thL: 13, thR: 13, thS: 1,   shL: 5,   shR: 5,   uaL: 138, faL: 170, uaR: 36,  faR: 66,  fsL: 1, fsR: 1,   wind: 0,  free: 0, str: 0 },
+    sit:   { torso: 0,  torsoS: 1,   head: -4,  thL: 54,  thR: 64,  thS: .72, shL: 4,   shR: -16, uaL: 22,  faL: 140, uaR: 30, faR: 76,  fsL: 1,    fsR: 1, wind: 0,  free: 0, str: 0 },
+    fall:  { torso: 0,  torsoS: 1,   head: -8,  thL: 26,  thR: 40,  thS: 1,   shL: -20, shR: 14,  uaL: 122, faL: 152, uaR: 132, faR: 100, fsL: 1,   fsR: 1, wind: 1,  free: 1, str: 162 },
+    brace: { torso: 0,  torsoS: 1,   head: 4,   thL: 10,  thR: 10,  thS: 1,   shL: 4,   shR: 4,   uaL: 80,  faL: 96,  uaR: 80, faR: 96,  fsL: 1,    fsR: 1, wind: .6, free: 0, str: 120 },
+    squat: { torso: 8,  torsoS: .84, head: 6,   thL: 88,  thR: 88,  thS: .9,  shL: -18, shR: -18, uaL: 34,  faL: 42,  uaR: 52, faR: 54,  fsL: 1.1,  fsR: 1, wind: 0,  free: 0, str: 20 },
+    land:  { torso: 14, torsoS: .68, head: -10, thL: 126, thR: 114, thS: .84, shL: -12, shR: 26,  uaL: -8,  faL: 4,   uaR: 86, faR: 54,  fsL: 1.32, fsR: 1, wind: 0,  free: 0, str: 0 },
   };
   const PK = Object.keys(POSES.sit);
   const actor = {
@@ -606,10 +606,10 @@
   }
 
   function poseActor(p, t) {
-    const tr = p.torso * D2R, ct = Math.cos(tr), st = Math.sin(tr);
+    const tr = p.torso * D2R, ct = Math.cos(tr), st = Math.sin(tr), ts = p.torsoS || 1;
     const rot = (x, y) => [x * ct - y * st, x * st + y * ct];
-    setPart('torso', 0, 0, p.torso); setPart('hood', 0, 0, p.torso);
-    const [nx, ny] = rot(0, RIG.neckY);
+    setPart('torso', 0, 0, p.torso, 1, ts); setPart('hood', 0, 0, p.torso, 1, ts);
+    const [nx, ny] = rot(0, RIG.neckY * ts);
     setPart('head', nx, ny, p.torso + p.head, RIG.head, RIG.head);
     let footY = 0, handL = [0, 0];
     for (const side of [-1, 1]) {
@@ -621,7 +621,7 @@
       setPart('sh' + L, kx, ky, -side * p['sh' + L]);
       footY = Math.max(footY, ky + Math.cos(sa) * (RIG.shin + 24));
       // arm
-      const [sx, sy] = rot(side * RIG.shX, RIG.shY);
+      const [sx, sy] = rot(side * RIG.shX, RIG.shY * ts);
       const ua = p['ua' + L] * D2R, fa = p['fa' + L] * D2R, fs = p['fs' + L];
       const ex = sx + side * Math.sin(ua) * RIG.upper, ey = sy + Math.cos(ua) * RIG.upper;
       setPart('ua' + L, sx, sy, -side * p['ua' + L]);
@@ -629,7 +629,7 @@
       if (side < 0) handL = [ex - Math.sin(fa) * RIG.fore * fs, ey + Math.cos(fa) * RIG.fore * fs];
       else actor.handR = [ex + Math.sin(fa) * (RIG.fore + 4) * fs, ey + Math.cos(fa) * (RIG.fore + 4) * fs];
       // hoodie strings
-      const [gx, gy] = rot(side * 10.5, -126);
+      const [gx, gy] = rot(side * 10.5, -126 * ts);
       const flut = REDUCED ? 0 : Math.sin(t * 9 + side) * 14 * p.wind;
       setPart('str' + L, gx, gy, p.torso + side * (-p.str + flut));
     }
@@ -705,12 +705,13 @@
     const [hx, hy] = actor.handR;
     const ax = hx * ca - hy * sa, ay = hx * sa + hy * ca;       // hand, upright space
     let want = 118, sleeping = false;
-    if (REDUCED) want = 96;
-    else if (state === 'sit' || state === 'cheer') {
+    if (REDUCED) want = state === 'land' ? 38 : 96;
+    else if (state === 'sit') {
       const c = yoCycle(t);
       sleeping = c > YO.down && c < YO.up;
       want = c < YO.up ? YO.long : YO.short;
-    } else if (state === 'squat') want = YO.short;
+    } else if (state === 'land') want = 42;
+    else if (state === 'squat') want = YO.short;
     if (!yo.ready || REDUCED) { yo.ready = true; yo.len = want; yo.x = ax; yo.y = ay + want; yo.px = yo.x; yo.py = yo.y; }
     const steps = Math.max(1, Math.ceil(dt * 120)), h = dt / steps;
     for (let i = 0; i < steps && !REDUCED; i++) {
@@ -776,7 +777,7 @@
     if (wSeat > .965) state = 'sit';
     else if (gT >= .985) {
       if (!actor.landedAt) { actor.landedAt = t; document.body.classList.add('is-landed'); }
-      state = t - actor.landedAt < .3 ? 'squat' : 'cheer';
+      state = t - actor.landedAt < .16 ? 'squat' : 'land';
     } else state = gT > .6 ? 'brace' : 'fall';
     if (gT < .97 && actor.landedAt) { actor.landedAt = 0; document.body.classList.remove('is-landed'); }
     const dropping = intro.on && !intro.landed;
@@ -784,6 +785,10 @@
     if (state !== actor.state) { actor.state = state; actor.el.dataset.state = state; }
     const seated = wSeat > .9;
     if (seated !== actor.wasSeated) { actor.wasSeated = seated; document.body.classList.toggle('chair-empty', !seated); }
+
+    // fade coffee mug cleanly on superhero crouch landing
+    const mugOpacity = 1 - smooth(ramp(gT, .84, .97));
+    if (actor.parts.mug) actor.parts.mug.forEach(m => { m.style.opacity = mugOpacity.toFixed(2); });
 
     // pose target, with limbs flailing in the air
     const P = POSES[state], T = actor.target;
@@ -799,11 +804,11 @@
       } else if (state === 'sit') {
         T.head += Math.sin(t * 1.3) * 2.2; T.faL += Math.sin(t * .9) * 4;
         T.shR += Math.max(0, Math.sin(t * 7)) * 5; T.faR += yoFlick(t);
-      } else if (state === 'cheer') {
-        T.uaL += Math.sin(t * 2.6) * 5; T.faL += Math.sin(t * 2.6 + .6) * 5; T.head += Math.sin(t * 1.7) * 3; T.faR += yoFlick(t);
+      } else if (state === 'land') {
+        T.head += Math.sin(t * 1.6) * 1.4; T.uaR += Math.sin(t * 2) * 1.4;
       }
     }
-    const K = state === 'squat' ? 300 : state === 'cheer' ? 170 : 95, Dm = state === 'squat' ? 26 : 13;
+    const K = state === 'squat' ? 300 : state === 'land' ? 210 : 95, Dm = state === 'squat' ? 26 : state === 'land' ? 18 : 13;
     const steps = Math.max(1, Math.ceil(dt * 90)), h = dt / steps;
     PK.forEach(key => {
       if (REDUCED) { actor.cur[key] = T[key]; return; }
@@ -938,10 +943,35 @@
     const wrap = $('.game'), cv = $('.game__canvas'), ctx = cv.getContext('2d');
     const scoreEl = $('.foot__score'), bestEl = $('.foot__best'), hint = $('.game__hint');
     const ch = C.character;
-    const PAL = { h: ch.hair, s: ch.skin, k: INK, o: ch.hoodie, c: mix(ch.pants, '#ffffff', .25), w: '#ffffff' };
-    const TOP = ['...hhhhh...', '..hhhhhhh..', '..hsssssh..', '..sksssks..', '...sssss...', '..ooooooo..', '.ooooooooo.', '.ooooooooo.', '.sooooooos.', '..ooooooo..', '..ccccccc..'];
-    const LEGS = [['..ccc.ccc..', '.cc.....cc.', '.ww.....ww.'], ['...ccccc...', '...cc.cc...', '...ww.ww...']];
-    const PX = 3, SW = 11 * PX, SH = 14 * PX, GLYPHS = ['{}', '[]', 'AI', '<>', '/>', '=>'];
+    const PAL = {
+      h: ch.hair,
+      s: ch.skin,
+      k: INK,
+      o: ch.hoodie,
+      b: '#3d4558',
+      r: ch.wristThread || '#d93829',
+      c: mix(ch.pants, '#ffffff', .24),
+      w: '#ffffff',
+    };
+    const TOP = [
+      '...hhhhhh...',
+      '..hhhhhhhh..',
+      '..hhsssshh..',
+      '..hskssskh..',
+      '...ssssss...',
+      '...oobboo...',
+      '..ooobbooo..',
+      '..ooobbooo..',
+      '.soooooooos.',
+      '.rsooooooss.',
+      '...oooooo...',
+      '...cccccc...',
+    ];
+    const LEGS = [
+      ['...cc..cc...', '..cc....cc..', '..ww....ww..'],
+      ['....cccc....', '....cc.cc...', '....ww.ww...'],
+    ];
+    const PX = 2.8, SW = 12 * PX, SH = 15 * PX, GLYPHS = ['[]', '{}', '<>', '()', '/>', '=>'];
     let W = 0, H = 104, dpr = 1;
     const g = { mode: 'demo', y: 0, vy: 0, obs: [], next: 260, score: 0, best: 0, deadAt: 0, dist: 0 };
     try { g.best = +localStorage.getItem('portfolio-best') || 0; } catch (e) { /* private mode */ }
@@ -959,6 +989,7 @@
       if (g.y === 0) g.vy = -480;
     }
     function frame(dt) {
+      if (!Number.isFinite(dt) || dt < 0) dt = 0;
       if (!W) resize();
       const ground = H - 16, px = Math.min(56, W * .1);
       const speed = g.mode === 'demo' ? 170 : 250 + Math.min(g.score, 500) * .45;
@@ -992,10 +1023,11 @@
       for (let x = -(g.dist % 46); x < W; x += 46) ctx.fillRect(x, ground + 5, 7, 1.5);
       ctx.fillStyle = '#fff'; ctx.font = '700 21px "JetBrains Mono", ui-monospace, monospace'; ctx.textBaseline = 'alphabetic';
       g.obs.forEach(o => ctx.fillText(o.txt, o.x, ground - 3));
-      const rows = TOP.concat(LEGS[g.y < 0 ? 0 : (Math.floor(g.dist / 14) % 2)]);
+      const legIdx = g.y < 0 ? 0 : (((Math.floor(g.dist / 14) % 2) + 2) % 2) || 0;
+      const rows = TOP.concat(LEGS[legIdx] || LEGS[0]);
       const oy = ground - SH + g.y;
       if (g.mode === 'over' && Math.floor((performance.now() - g.deadAt) / 90) % 2 === 0 && performance.now() - g.deadAt < 540) { /* blink */ }
-      else rows.forEach((row, ry) => { for (let rx = 0; rx < row.length; rx++) { const c = row[rx]; if (c === '.') continue; ctx.fillStyle = PAL[c]; ctx.fillRect(px + rx * PX, oy + ry * PX, PX, PX); } });
+      else rows.forEach((row, ry) => { if (!row) return; for (let rx = 0; rx < row.length; rx++) { const c = row[rx]; if (c === '.' || !PAL[c]) continue; ctx.fillStyle = PAL[c]; ctx.fillRect(px + rx * PX, oy + ry * PX, PX, PX); } });
       scoreEl.textContent = g.mode === 'demo' ? '0' : Math.floor(g.score);
       bestEl.textContent = 'Best ' + g.best;
     }

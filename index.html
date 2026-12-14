@@ -153,11 +153,32 @@
       <div class="strip">
         <div class="landing" aria-hidden="true">
           <span class="landing__shadow"></span>
+          <svg class="landing__smash" viewBox="-150 -24 300 48" aria-hidden="true">
+            <ellipse cx="0" cy="1" rx="84" ry="8" fill="#060c18" opacity=".68"/>
+            <g class="smash-cracks" fill="none" stroke="#dce8fc" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M-6 0-42-8-76-3-108-9" stroke-width="2.2" pathLength="1"/>
+              <path d="M-14 2-52 9-94 6-124 11" stroke-width="2" pathLength="1"/>
+              <path d="M6 0 46-9 84-4 116-10" stroke-width="2.2" pathLength="1"/>
+              <path d="M12 2 56 10 96 7 128 12" stroke-width="2" pathLength="1"/>
+              <path d="M-2 3-18 14-34 18" stroke-width="1.8" pathLength="1"/>
+              <path d="M4 3 22 15 44 19" stroke-width="1.8" pathLength="1"/>
+              <path d="M-36-7-50-15M44-8 60-16M-48 8-64 15M54 9 72 16" stroke-width="1.5" pathLength="1" opacity=".75"/>
+            </g>
+            <g class="smash-debris" fill="#dce8fc">
+              <rect class="shard s1" x="-52" y="-6" width="5" height="5" rx="1"/>
+              <rect class="shard s2" x="48" y="-6" width="5" height="5" rx="1"/>
+              <rect class="shard s3" x="-86" y="-2" width="4" height="4" rx="1"/>
+              <rect class="shard s4" x="84" y="-2" width="4" height="4" rx="1"/>
+              <circle class="shard s5" cx="-22" cy="-5" r="2.2"/>
+              <circle class="shard s6" cx="24" cy="-5" r="2.2"/>
+            </g>
+          </svg>
           <span class="landing__line"></span>
           <span class="landing__ring"></span>
+          <span class="landing__ring landing__ring--2"></span>
           <span class="landing__puff landing__puff--l"></span>
           <span class="landing__puff landing__puff--r"></span>
-          <span class="landing__tag mono">Touchdown. Mug intact.</span>
+          <span class="landing__tag mono">Touchdown.</span>
         </div>
         <div class="game">
           <canvas class="game__canvas" aria-label="Mini game: jump over the brackets. Press space or tap to jump."></canvas>

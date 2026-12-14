@@ -543,41 +543,72 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 
 .strip { position: relative; z-index: 1; margin-top: auto; padding-top: 180px; }
 
-.landing { position: absolute; left: 80%; bottom: calc(100% - 172px); width: 0; height: 0; --g: 0; }
+.landing { position: absolute; left: 76%; bottom: calc(100% - 172px); width: 0; height: 0; --g: 0; }
 .landing__line {
   position: absolute; left: -170px; top: 0; width: 340px; height: 1.5px;
   background: linear-gradient(90deg, transparent, rgba(223, 232, 247, .55) 30%, rgba(223, 232, 247, .55) 70%, transparent);
 }
+.landing__smash {
+  position: absolute; left: -150px; top: -24px; width: 300px; height: 48px;
+  overflow: visible; opacity: 0;
+}
+.smash-cracks path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.smash-debris .shard { opacity: 0; transform-box: fill-box; transform-origin: center; }
 .landing__shadow {
   position: absolute; left: -70px; top: -7px; width: 140px; height: 14px; border-radius: 50%;
   background: rgba(2, 6, 14, .7); filter: blur(5px);
   opacity: var(--g); transform: scale(calc(.4 + var(--g) * .6));
 }
 .landing__ring {
-  position: absolute; left: -90px; top: -16px; width: 180px; height: 32px; border-radius: 50%;
-  border: 2px solid var(--accent); opacity: 0;
+  position: absolute; left: -105px; top: -19px; width: 210px; height: 38px; border-radius: 50%;
+  border: 2.5px solid rgba(223, 232, 247, .88); opacity: 0;
+}
+.landing__ring--2 {
+  left: -76px; top: -14px; width: 152px; height: 28px;
+  border-color: rgba(169, 204, 255, .75);
 }
 .landing__puff {
-  position: absolute; top: -26px; width: 46px; height: 30px; border-radius: 50%;
+  position: absolute; top: -26px; width: 48px; height: 32px; border-radius: 50%;
   background: radial-gradient(circle at 50% 60%, rgba(223, 232, 247, .9), rgba(223, 232, 247, 0) 70%);
   opacity: 0;
 }
 .landing__puff--l { left: -70px; }
 .landing__puff--r { left: 24px; }
 .landing__tag {
-  position: absolute; left: 0; top: 16px; transform: translateX(-50%);
+  position: absolute; left: 0; top: 20px; transform: translateX(-50%);
   white-space: nowrap; font-size: 11.5px; color: #a9b9d4;
   opacity: 0; transition: opacity .4s .5s;
 }
 .is-landed .landing__tag { opacity: 1; }
-.is-landed .landing__ring { animation: ring .8s cubic-bezier(.1, .7, .2, 1) both; }
+.is-landed .landing__smash { opacity: 1; }
+.is-landed .smash-cracks path { animation: crack-burst .45s cubic-bezier(.15, .8, .25, 1) both; }
+.is-landed .shard.s1 { animation: shard-l1 .65s cubic-bezier(.1, .75, .25, 1) both; }
+.is-landed .shard.s2 { animation: shard-r1 .65s cubic-bezier(.1, .75, .25, 1) both; }
+.is-landed .shard.s3 { animation: shard-l2 .72s cubic-bezier(.1, .75, .25, 1) both; }
+.is-landed .shard.s4 { animation: shard-r2 .72s cubic-bezier(.1, .75, .25, 1) both; }
+.is-landed .shard.s5 { animation: shard-u1 .58s cubic-bezier(.1, .75, .25, 1) both; }
+.is-landed .shard.s6 { animation: shard-u2 .58s cubic-bezier(.1, .75, .25, 1) both; }
+.is-landed .landing__ring { animation: ring .75s cubic-bezier(.1, .7, .2, 1) both; }
+.is-landed .landing__ring--2 { animation: ring-2 .65s .08s cubic-bezier(.1, .7, .2, 1) both; }
 .is-landed .landing__puff--l { animation: puff-l .8s cubic-bezier(.1, .7, .2, 1) both; }
 .is-landed .landing__puff--r { animation: puff-r .8s cubic-bezier(.1, .7, .2, 1) both; }
-.is-landed .landing__line { animation: thud .45s cubic-bezier(.2, 1.6, .4, 1) both; }
-@keyframes ring { from { opacity: .9; transform: scale(.2); } to { opacity: 0; transform: scale(1.5); } }
-@keyframes puff-l { from { opacity: .9; transform: translateX(30px) scale(.4); } to { opacity: 0; transform: translateX(-70px) scale(1.7); } }
-@keyframes puff-r { from { opacity: .9; transform: translateX(-30px) scale(.4); } to { opacity: 0; transform: translateX(70px) scale(1.7); } }
-@keyframes thud { 0% { transform: translateY(0); } 30% { transform: translateY(5px); } 100% { transform: translateY(0); } }
+.is-landed .landing__line { animation: thud .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes crack-burst {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  20% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: .92; }
+}
+@keyframes ring { from { opacity: .92; transform: scale(.22); } to { opacity: 0; transform: scale(1.65); } }
+@keyframes ring-2 { from { opacity: .85; transform: scale(.15); } to { opacity: 0; transform: scale(1.45); } }
+@keyframes shard-l1 { 0% { opacity: 1; transform: translate(24px, 4px) scale(.8); } 45% { opacity: 1; transform: translate(-18px, -22px) rotate(-80deg); } 100% { opacity: 0; transform: translate(-38px, 6px) rotate(-140deg); } }
+@keyframes shard-r1 { 0% { opacity: 1; transform: translate(-24px, 4px) scale(.8); } 45% { opacity: 1; transform: translate(18px, -22px) rotate(80deg); } 100% { opacity: 0; transform: translate(38px, 6px) rotate(140deg); } }
+@keyframes shard-l2 { 0% { opacity: 1; transform: translate(36px, 2px); } 45% { opacity: 1; transform: translate(-14px, -16px) rotate(-60deg); } 100% { opacity: 0; transform: translate(-32px, 5px) rotate(-120deg); } }
+@keyframes shard-r2 { 0% { opacity: 1; transform: translate(-36px, 2px); } 45% { opacity: 1; transform: translate(14px, -16px) rotate(60deg); } 100% { opacity: 0; transform: translate(32px, 5px) rotate(120deg); } }
+@keyframes shard-u1 { 0% { opacity: 1; transform: translate(10px, 4px); } 50% { opacity: 1; transform: translate(-10px, -26px); } 100% { opacity: 0; transform: translate(-20px, 2px); } }
+@keyframes shard-u2 { 0% { opacity: 1; transform: translate(-10px, 4px); } 50% { opacity: 1; transform: translate(10px, -26px); } 100% { opacity: 0; transform: translate(20px, 2px); } }
+@keyframes puff-l { from { opacity: .9; transform: translateX(30px) scale(.4); } to { opacity: 0; transform: translateX(-72px) scale(1.75); } }
+@keyframes puff-r { from { opacity: .9; transform: translateX(-30px) scale(.4); } to { opacity: 0; transform: translateX(72px) scale(1.75); } }
+@keyframes thud { 0% { transform: translateY(0); } 25% { transform: translateY(7px); } 65% { transform: translateY(-2px); } 100% { transform: translateY(0); } }
 
 .game { position: relative; height: 104px; }
 .game__canvas { display: block; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; }
@@ -612,11 +643,12 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 .actor[data-state="brace"] .mouth--o,
 .actor[data-state="fall"] .mouth--o,
 .actor[data-state="squat"] .mouth--smile,
-.actor[data-state="cheer"] .mouth--grin { opacity: 1; }
+.actor[data-state="land"] .mouth--smile { opacity: 1; }
 .actor .brow { transition: transform .2s; }
 .actor .sweat { opacity: 0; transition: opacity .15s; }
 .actor[data-state="fall"] .sweat { opacity: 1; }
 .actor[data-state="fall"] .brow, .actor[data-state="brace"] .brow { transform: translateY(-5px); }
+.actor[data-state="land"] .brow { transform: translateY(1.5px); }
 .steam path { animation: steam 2.4s ease-in-out infinite; }
 .steam path:nth-child(2) { animation-delay: -1.2s; }
 @keyframes steam { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-12px); } }
@@ -666,8 +698,10 @@ main { position: relative; z-index: 1; overflow-x: clip; }
   .stop, .stop--right { width: auto; margin-left: 44px; margin-right: 27vw; margin-bottom: 26vh; --from: 22px; }
   .stop--left .stop__node, .stop--right .stop__node { left: -38px; right: auto; top: 22px; }
 
-  .landing { left: 74%; }
-  .game__hint { left: 92px; top: 58px; transform: none; }
+  .strip { padding-top: 224px; }
+  .landing { left: 72%; bottom: calc(100% - 172px); }
+  .landing__smash { left: -115px; width: 230px; }
+  .game__hint { left: 50%; top: 6px; transform: translateX(-50%); }
   .foot { font-size: 13.5px; }
 }
 
@@ -777,8 +811,10 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .is-in .ch, .steam path, .actor__wind i, .hero__hint-arrow, .sky__stars, .cursor, .chair-empty .chair { animation: none !important; }
+  .is-in .ch, .steam path, .actor__wind i, .hero__hint-arrow, .sky__stars, .cursor, .chair-empty .chair,
+  .is-landed .smash-cracks path, .is-landed .smash-debris .shard, .is-landed .landing__ring, .is-landed .landing__puff, .is-landed .landing__line { animation: none !important; }
   .ch { opacity: 1; }
+  .smash-cracks path { stroke-dashoffset: 0; opacity: .85; }
   .card, .card:not(.is-in) { opacity: 1; transform: translateY(var(--dy, 0px)) rotate(var(--rot, 0deg)); transition: none; }
   .pixel-card, .pixel-card__img, .hero__hint { transition: none; }
   .stop:not(.is-on) .stop__body { opacity: 1; transform: none; }

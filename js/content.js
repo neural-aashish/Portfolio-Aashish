@@ -124,7 +124,7 @@ window.PORTFOLIO = {
 
   contact: {
     label: "Get in touch",
-    headline: ["Let's build", "something smart."],
+    headline: ["Let's build", "something."],
     email: "pandeyaashish603@gmail.com",
     primary: { label: "Connect on LinkedIn", href: LI },
     links: [
