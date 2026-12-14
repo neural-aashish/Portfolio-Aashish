@@ -879,7 +879,7 @@
 
     // about paragraph reads itself as you scroll
     const top = M.body.top - S.y;
-    const pr = ramp(top, vh * .82, vh * .3 - M.body.h * .4);
+    const pr = ramp(top, vh * .94, vh * .44 - M.body.h * .35);
     const N = rwords.length;
     for (let i = 0; i < N; i++) {
       const w = rwords[i];
