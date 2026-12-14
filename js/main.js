@@ -415,18 +415,33 @@
     experience: [{ x: -14, y: 9, w: 42, v: 1, sp: .2, o: 1, tone: 'gold' }, { x: 64, y: 46, w: 46, v: 0, sp: .28, o: .9, tone: 'gold' }, { x: 4, y: 80, w: 56, v: 2, sp: .12, o: .8, tone: 'gold' }],
     contact:    [{ x: 62, y: 20, w: 46, v: 0, sp: .1, o: .9, tone: 'night' }, { x: -14, y: 38, w: 50, v: 1, sp: .2, o: .8, tone: 'night' }, { x: 34, y: 54, w: 44, v: 2, sp: .15, o: .8, tone: 'night' }],
   };
-  const cloudEls = [];
+  const cloudEls = [], deferredClouds = [];
+  function flushDeferredClouds() {
+    while (deferredClouds.length) {
+      const item = deferredClouds.shift();
+      item.el.style.backgroundImage = `url(${cloudURL(item.v, item.tone)})`;
+    }
+  }
   function renderClouds() {
     $$('[data-clouds]').forEach(layer => {
+      const name = layer.dataset.clouds;
       const section = layer.closest('section');
-      (CLOUDS[layer.dataset.clouds] || []).forEach((c, i) => {
+      const immediate = name === 'hero' || name === 'heroFront';
+      (CLOUDS[name] || []).forEach((c, i) => {
         const el = document.createElement('i');
+        const tone = c.tone || 'day';
         el.className = 'cloud';
-        el.style.cssText = `left:${c.x}%;top:${c.y}%;width:max(${c.w}vw,${c.w * 5}px);opacity:${c.o};background-image:url(${cloudURL(c.v, c.tone || 'day')})`;
+        el.style.cssText = `left:${c.x}%;top:${c.y}%;width:max(${c.w}vw,${c.w * 5}px);opacity:${c.o};`;
+        if (immediate) el.style.backgroundImage = `url(${cloudURL(c.v, tone)})`;
+        else deferredClouds.push({ el, v: c.v, tone });
         layer.appendChild(el);
         cloudEls.push({ el, section, sp: c.sp, ph: i * 2.1 + c.x });
       });
     });
+    if (deferredClouds.length) {
+      if ('requestIdleCallback' in window) requestIdleCallback(flushDeferredClouds, { timeout: 600 });
+      else setTimeout(flushDeferredClouds, 60);
+    }
   }
 
   /* =====================================================================
@@ -636,6 +651,12 @@
      this keeps the altimeter, his pose and the landing in step with it. */
   const IN = { climb: 1, hit: 2.11, end: 3.4 };
   const intro = { on: false, landed: true, t0: 0, alt: 1, num: $('.intro__alt-num'), shown: -1 };
+  let skipHandler = null;
+  function removeSkipListeners() {
+    if (!skipHandler) return;
+    ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(n => window.removeEventListener(n, skipHandler));
+    skipHandler = null;
+  }
   function startIntro() {
     if (intro.on || !root.classList.contains('has-intro')) return;
     intro.on = true; intro.landed = false; intro.alt = 0; intro.t0 = performance.now();
@@ -644,6 +665,8 @@
   function endIntro() {
     const was = intro.on;
     intro.on = false; intro.landed = true; intro.alt = 1;
+    removeSkipListeners();
+    flushDeferredClouds();
     root.classList.remove('has-intro', 'intro-run');
     if (was) { requestAnimationFrame(() => measure()); setTimeout(() => root.classList.remove('intro-hit'), 1200); }
   }
@@ -847,9 +870,10 @@
       c.el.style.transform = `translate3d(${(Math.sin(t * .07 + c.ph) * 26).toFixed(1)}px,${(-rel * c.sp).toFixed(1)}px,0)`;
     }
 
-    // stickers
+    // stickers (only animate while About is near viewport)
     if (!REDUCED) for (const st of stickers) {
       const rel = st.box.top + st.box.h * .5 - S.y - vh * .5;
+      if (rel < -vh * 1.6 - st.box.h * .5 || rel > vh * 1.6 + st.box.h * .5) continue;
       st.el.style.transform = `translate3d(0,${(-rel * st.sp).toFixed(1)}px,0) rotate(${(st.r + rel * .012 + Math.sin(t * .8 + st.r) * 3).toFixed(2)}deg)`;
     }
 
@@ -857,27 +881,31 @@
     const top = M.body.top - S.y;
     const pr = ramp(top, vh * .82, vh * .3 - M.body.h * .4);
     const N = rwords.length;
-    rwords.forEach((w, i) => {
+    for (let i = 0; i < N; i++) {
+      const w = rwords[i];
       const o = REDUCED ? 1 : .2 + .8 * clamp((pr * (N + 7) - i) / 7, 0, 1);
       if (Math.abs(o - w.o) > .01) { w.o = o; w.el.style.opacity = o.toFixed(2); }
-    });
+    }
 
-    // flight path
+    // flight path (skip geometry lookups when scroll hasn't moved along path)
     if (route.len) {
       const ty = clamp(S.y + vh * .6 - route.top, 0, route.table[route.table.length - 1].y);
-      const tb = route.table; let lo = 0, hi = tb.length - 1;
-      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (tb[mid].y < ty) lo = mid; else hi = mid; }
-      const a = tb[lo], b = tb[hi], u = b.y > a.y ? clamp((ty - a.y) / (b.y - a.y), 0, 1) : 0;
-      const l = lerp(a.l, b.l, u);
-      const pt = route.dots.getPointAtLength(l), p2 = route.dots.getPointAtLength(Math.min(route.len, l + 6));
-      const ang = Math.atan2(p2.y - pt.y, p2.x - pt.x) / D2R;
-      planeEl.style.transform = `translate3d(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px,0) rotate(${ang.toFixed(1)}deg)`;
-      planeEl.style.opacity = ramp(ty, 0, 40).toFixed(2);
-      route.trail.style.strokeDashoffset = (route.len - l).toFixed(1);
-      stops.forEach((st, i) => {
-        const on = REDUCED || pt.y >= route.nodes[i].y - 6;
-        if (on !== st._on) { st._on = on; st.classList.toggle('is-on', on); }
-      });
+      if (Math.abs(ty - (route.lastTy ?? -1)) > .05) {
+        route.lastTy = ty;
+        const tb = route.table; let lo = 0, hi = tb.length - 1;
+        while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (tb[mid].y < ty) lo = mid; else hi = mid; }
+        const a = tb[lo], b = tb[hi], u = b.y > a.y ? clamp((ty - a.y) / (b.y - a.y), 0, 1) : 0;
+        const l = lerp(a.l, b.l, u);
+        const pt = route.dots.getPointAtLength(l), p2 = route.dots.getPointAtLength(Math.min(route.len, l + 6));
+        const ang = Math.atan2(p2.y - pt.y, p2.x - pt.x) / D2R;
+        planeEl.style.transform = `translate3d(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px,0) rotate(${ang.toFixed(1)}deg)`;
+        planeEl.style.opacity = ramp(ty, 0, 40).toFixed(2);
+        route.trail.style.strokeDashoffset = (route.len - l).toFixed(1);
+        stops.forEach((st, i) => {
+          const on = REDUCED || pt.y >= route.nodes[i].y - 6;
+          if (on !== st._on) { st._on = on; st.classList.toggle('is-on', on); }
+        });
+      }
     }
 
     // nav highlight
@@ -1040,13 +1068,15 @@
   // copy the email address
   const copyBtn = $('.contact__copy');
   if (copyBtn) copyBtn.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(C.contact.email); copyBtn.textContent = 'Copied'; }
+    try { await navigator.clipboard.writeText(C.contact.email); copyBtn.textContent = 'Copied ✓'; }
     catch (e) { copyBtn.textContent = 'Press Ctrl/Cmd + C'; }
     setTimeout(() => { copyBtn.textContent = 'Copy address'; }, 1800);
   });
 
   window.addEventListener('pointermove', e => { S.px = e.clientX; S.py = e.clientY; }, { passive: true });
   document.addEventListener('pointerleave', () => { S.px = S.py = -9999; });
+  window.addEventListener('scroll', flushDeferredClouds, { once: true, passive: true });
+  $$('.nav a, .hero__hint, .about__cta').forEach(el => el.addEventListener('click', flushDeferredClouds, { once: true }));
 
   let measureQueued = false;
   const queueMeasure = () => { if (measureQueued) return; measureQueued = true; requestAnimationFrame(() => { measureQueued = false; measure(); game.resize(); }); };
@@ -1062,13 +1092,18 @@
     const go = () => requestAnimationFrame(() => { measure(); startIntro(); });
     const fonts = document.fonts && document.fonts.load ? document.fonts.load('900 1em Archivo').catch(() => {}) : Promise.resolve();
     Promise.race([fonts, new Promise(r => setTimeout(r, 1500))]).then(go);
-    const skip = e => { if (e.type !== 'keydown' || /^(Arrow|Page|End|Home| |Tab)/.test(e.key)) endIntro(); };
-    ['wheel', 'touchmove', 'keydown'].forEach(n => window.addEventListener(n, skip, { passive: true }));
+    skipHandler = e => {
+      if (e.type !== 'keydown' || /^(Arrow|Page|End|Home|Escape| |Tab)/.test(e.key)) {
+        endIntro();
+      }
+    };
+    ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(n => window.addEventListener(n, skipHandler, { passive: true }));
   }
   S.y = S.smooth = window.scrollY;
 
-  let last = performance.now();
+  let last = performance.now(), rafId = 0;
   function tick(now) {
+    if (document.hidden) { rafId = 0; return; }
     const real = Math.min((now - last) / 1000, .25), dt = real; last = now;
     S.t += dt;
     S.y = window.scrollY;
@@ -1081,7 +1116,13 @@
     lettersFrame(dt);
     actorFrame(S.t, dt);
     if (game.visible()) game.frame(Math.min(dt, .05));
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !rafId) {
+      last = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+  rafId = requestAnimationFrame(tick);
 })();
