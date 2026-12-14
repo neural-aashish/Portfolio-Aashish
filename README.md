@@ -1,86 +1,49 @@
-# Character Portfolio
+# Portfolio — Aashish Pandey
 
-My portfolio, where I get knocked out of my chair and fall through the whole page.
+Interactive character-driven portfolio for **Aashish Pandey** — Founder & CEO at **Sutra**, B.Tech AI & Data Science builder, and IIRS/ISRO Geospatial & LiDAR trained developer.
 
-**[See it live](https://ravi-paribrajak.github.io/Character_Portfolio/)**
+**[See it live](https://neural-aashish.github.io/Portfolio-Aashish/)**
 
-Open source, plain HTML, CSS and JavaScript, no build step. Fork it and make it yours.
+Built with plain HTML5, CSS3, and modern vanilla JavaScript — zero build step and zero external package dependencies.
 
-It opens on a morning sky with my name in giant letters and me sitting in front of it, coffee in one hand and a yo-yo in the other. Scroll, and I leave the chair. I tumble past the About section, the projects and the timeline while the sky goes from morning to golden hour to night, and I land on my feet next to the contact link. The coffee survives. So does the yo-yo.
+Opens on a morning sky with **AASHISH** in bold display letters and an animated character seated with coffee and a yo-yo. Scrolling launches a free fall past the custom high-definition pixel-art portrait, computer vision & web builds, and career flight path while the sky shifts from morning to golden hour to night, ending in a superhero crouch ground-smash landing and a playable pixel-avatar mini-game.
 
-![The hero: a character sitting on an office chair in front of the word RAVI](docs/hero.jpg)
+![Hero: animated character sitting on an office chair in front of AASHISH](docs/hero.jpg)
 
 | | |
 | --- | --- |
-| ![About section with the character falling past](docs/about.jpg) | ![Project cards pinned up like photos](docs/work.jpg) |
-| ![Experience timeline with a paper plane on a dotted path](docs/experience.jpg) | ![Night sky contact section with the character landed](docs/contact.jpg) |
+| ![About section with Aashish's high-definition pixel portrait card and falling character](docs/about.jpg) | ![Selected work cards pinned like Polaroids](docs/work.jpg) |
+| ![Experience timeline with a paper plane along the dotted route](docs/experience.jpg) | ![Night sky contact section with superhero crouch ground-smash landing and pixel-avatar game](docs/contact.jpg) |
 
-## What's in it
+## Highlights
 
-- **An opening sequence.** Behind film bars, an altitude readout climbs to 3,800 m while cloud rushes past. The name slams in one letter at a time, then I drop out of the sky into the chair and the letters jump from the impact. Scroll at any point to skip it.
+- **Opening Sequence & Altimeter:** Climbs through procedural clouds to `3,800 m` before landing into the hero chair; scroll, click, or press a key anytime to skip.
+- **Interactive SVG Character & Yo-Yo Physics:** Jointed SVG rig with spring-damped poses (`sit`, `fall`, `brace`, `squat`, `land`), cursor eye tracking, wind-swept hair, and a screen-space simulated yo-yo.
+- **High-Definition Pixel Portrait:** `1024×1024` pixel-art portrait in [assets/aashish-pixel.webp](assets/aashish-pixel.webp) integrated as a tiltable Polaroid card with an HD `<dialog>` viewer.
+- **Bespoke Project & Career Timeline:** Showcases computer vision, TensorFlow.js, Next.js/TypeScript, and IIRS/ISRO Geospatial & LiDAR projects alongside a scroll-tracked paper-plane route.
+- **Footer Avatar Mini-Game:** Jump your pixel avatar over brackets (`[]`, `{}`, `<>`, `()`, `/>`, `=>`) with keyboard (`Space` / `↑`) or tap controls and saved local high scores.
+- **Performance & Accessibility:** Deferred off-screen procedural cloud rendering, `document.hidden` frame pausing, GPU-composited transforms, and `prefers-reduced-motion` support.
 
-- **An anime-style character that is animated, not a set of pictures.** He's drawn in SVG as jointed parts and posed in code, so his arms and legs flail in the wind, his hair stands on end, his eyes follow your cursor while he's seated, and he bends his knees when he lands.
-- **A yo-yo on a real string.** It's simulated, so it drops and sleeps while he sits, trails overhead during the fall, and swings away if you nudge it with your cursor.
-- **A sky that keeps time with the fall.** Morning, day, golden hour, then night with stars and a moon.
-- **Clouds made in code.** Every cloud is generated from noise when the page loads. There are no cloud images.
-- **An altimeter.** It counts down from 3,800 m to 0 as you scroll.
-- **Letters you can push.** The name leans away from your cursor and drifts apart as you scroll past it.
-- **A flight path.** A paper plane follows a dotted route through the timeline and lights up each stop as it passes.
-- **A tiny game in the footer.** A pixel version of me jumps over code brackets. Press space or tap. Your best score is saved in your browser.
-- **Works on phones**, and calms down if your device asks for reduced motion.
+## Run Locally
 
-## Run it
-
-There is nothing to install and no build step.
+No installation or build step is required. Open [index.html](index.html) directly or serve the directory with Python:
 
 ```bash
-git clone https://github.com/Ravi-paribrajak/Character_Portfolio.git
+python -m http.server 8888 --bind 127.0.0.1
 ```
 
-Then open the folder and double-click `index.html`. If you prefer a local server, run this inside the folder:
+Then visit `http://127.0.0.1:8888`.
 
-```bash
-python3 -m http.server 4173
-```
+## Structure
 
-Then open `http://localhost:4173`.
-
-## Make it yours
-
-Every word on the page lives in [`js/content.js`](js/content.js): the name, the About text, projects, timeline, links and the character's colours. Change it, save, refresh.
-
-- **Projects:** each one has a title, a one-line description, a link and a 4:3 picture in `assets/work/`.
-- **Contact:** leave `email` empty and the big link uses `primary` instead. Add an email and it becomes your address with a copy button.
-- **The character:** change `skin`, `hair`, `eyes`, `hoodie`, `pants` and `shoes` to look more like you.
-
-## How it's built
-
-Plain HTML, CSS and JavaScript. No framework, no libraries, no bundler.
-
-| File | What it does |
+| File | Purpose |
 | --- | --- |
-| `index.html` | The page skeleton |
-| `css/style.css` | Layout, type and the CSS-only animations |
-| `js/content.js` | All the text, links and colours |
-| `js/main.js` | The character rig, the yo-yo, scroll choreography, clouds, flight path and the game |
-| `assets/work/` | Project screenshots |
-
-A few details, if you're reading the code:
-
-- The character has five poses (sit, fall, brace, squat, cheer). Each joint is a small spring that chases the current pose, which is why the motion overshoots and settles instead of snapping.
-- His route down the page is a smooth curve through a handful of waypoints. At the top he is glued to the chair and at the bottom to the ground, and the code blends between those and the free fall.
-- The yo-yo is a weight on a string of changing length. It's simulated in screen space and then drawn back into the character's rotating body, so it hangs with gravity when he's upright and streams upward when he's falling.
-- The sky is four fixed gradients that cross-fade with scroll position.
-- Fonts are Archivo and JetBrains Mono, loaded from Google Fonts.
-
-## Credits
-
-The idea of a character falling through a portfolio came from a reel I saw online. The character, artwork, copy and code here are my own, made from scratch.
+| `index.html` | Semantic page structure and interactive `<dialog>` portrait viewer |
+| `css/style.css` | Sky gradients, layout, ground-smash impact keyframes, and responsive styles |
+| `js/content.js` | Bio, projects, timeline milestones, contact links, and character palette |
+| `js/main.js` | Character rig, yo-yo physics, procedural clouds, scroll choreography, and mini-game |
+| `assets/aashish-pixel.webp` | High-definition pixel-art portrait |
 
 ## Licence
 
-The code is open source under the [MIT licence](LICENSE): use it, change it, ship your own portfolio with it.
-
-The parts that are about me are not included in that. Please swap out my name, the text in `js/content.js` and the screenshots in `assets/work/` for your own. If you keep the character, change his colours so he looks like you.
-
-Built by Ravi Paribrajak. More builds on [YouTube](https://www.youtube.com/@Ravi_Paribrajak), [Instagram](https://www.instagram.com/ravi_paribrajakk/) and [GitHub](https://github.com/Ravi-paribrajak).
+Licensed under the [MIT License](LICENSE).
