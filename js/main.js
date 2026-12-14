@@ -25,7 +25,7 @@
   const nameEl = $('.hero__name');
 
   function renderContent() {
-    document.title = `${C.fullName || C.name}, ${C.role.toLowerCase()}`;
+    document.title = `${C.fullName || C.name} — ${C.role}`;
 
     // hero
     nameEl.setAttribute('aria-label', C.name);
@@ -39,6 +39,19 @@
     $('.about__title').innerHTML = `${esc(C.about.headline[0])}<br><span class="dim">${esc(C.about.headline[1] || '')}</span>`;
     $('.about__body').innerHTML = C.about.body.split(/\s+/).map(w => `<span class="rw">${esc(w)}</span>`).join(' ');
     $('.about__cta-text').textContent = C.about.cta;
+    if (C.about.portrait) {
+      const p = C.about.portrait;
+      const pImg = $('.pixel-card__img');
+      if (pImg) { pImg.src = p.src; pImg.alt = p.alt || ''; }
+      const pBadge = $('.pixel-card__badge');
+      if (pBadge) pBadge.textContent = p.badge || '';
+      const pName = $('.pixel-card__name');
+      if (pName) pName.textContent = p.caption || C.fullName || C.name;
+      const mImg = $('.pixel-modal__img');
+      if (mImg) { mImg.src = p.src; mImg.alt = p.alt || ''; }
+      const mCap = $('.pixel-modal__cap');
+      if (mCap) mCap.textContent = `${p.caption || C.fullName} · ${p.badge || '32-bit Pixel Portrait'}`;
+    }
     $('.stickers').innerHTML = stickerArt();
 
     // work
@@ -119,16 +132,16 @@
     const c = C.character;
     const s = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
     const line = w => `fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+    const ac = c.accent || '#ff5a2b';
+    const wrist = c.wristThread || '#d93829';
     const dark = lum(c.pants) < .42;
     const skinSh = mix(c.skin, '#6b2f16', .3), hoodSh = c.hoodieShade;
-    const pantsSh = mix(c.pants, '#000000', dark ? .38 : .16);
-    const fold = `fill="none" stroke="${dark ? mix(c.pants, '#ffffff', .3) : mix(c.pants, INK, .5)}" stroke-width="2.2" stroke-linecap="round"`;
-    const hairHi = mix(c.hair, '#9fb6e6', .36), eye = c.eyes || '#f39a2e';
+    const pantsSh = mix(c.pants, '#000000', dark ? .36 : .16);
+    const fold = `fill="none" stroke="${dark ? mix(c.pants, '#ffffff', .32) : mix(c.pants, INK, .48)}" stroke-width="2.2" stroke-linecap="round"`;
+    const hairHi = mix(c.hair, '#8fa6cf', .28), eye = c.eyes || '#3b2316';
 
     // Limbs are capsules with round ends centred on the joints, so two segments
-    // of the same colour meet as one piece at any angle (see buildActor). The
-    // sides between the joints are curves, which is what keeps him from looking boxy.
-    const tee = c.tee || '#1d2027';
+    // of the same colour meet as one piece at any angle (see buildActor).
     const thigh = o => `
       <path class="b" d="M-21 0A21 21 0 0 1 21 0C23 32 20 62 18 92A18 18 0 0 1-18 92C-20 62-23 32-21 0z" fill="${c.pants}" ${s}/>
       <path class="d" d="M-21 0A21 21 0 0 1 21 0C21.7 8 21.9 14 21.7 20Q0 28-21.7 20C-21.9 14-21.7 8-21 0z" fill="${pantsSh}"/>
@@ -136,9 +149,9 @@
     const shin = o => `
       <path d="M-21 82q-9 24 3 30h36q12-6 3-30z" fill="${c.shoes}" ${s}/>
       <path class="d" d="M-19 100q19-9 38 0" ${line(2.2)}/>
-      <path class="d" d="M-6 89l2 7M3 89l2 7" fill="none" stroke="${c.hoodie}" stroke-width="3" stroke-linecap="round"/>
+      <path class="d" d="M-6 89l2 7M3 89l2 7" fill="none" stroke="${ac}" stroke-width="3" stroke-linecap="round"/>
       <path d="M-24 106q-3 10 8 11h32q11-1 8-11q-24 6-48 0z" fill="#fff" ${s}/>
-      <path class="d" d="M-18 112q18 3.5 36 0" fill="none" stroke="${c.hoodie}" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="d" d="M-18 112q18 3.5 36 0" fill="none" stroke="${ac}" stroke-width="2.4" stroke-linecap="round"/>
       <path class="b" d="M-18 0A18 18 0 0 1 18 0C20 30 25 60 28 87Q0 99-28 87C-25 60-20 30-18 0z" fill="${c.pants}" ${s}/>
       <path class="d" d="M-28 87Q0 99 28 87" ${line(3)}/>
       <path class="d" d="M${o * 4} 21h${o * 12.5}l${o * 1.8} 24h${-o * 14.3}zM${o * 4} 28h${o * 13}" ${fold} stroke-linejoin="round"/>
@@ -146,15 +159,17 @@
     const upper = o => `
       <path class="b" d="M-15 0A15 15 0 0 1 15 0C15 22 13 42 12 60A12 12 0 0 1-12 60C-13 42-15 22-15 0z" fill="${c.hoodie}" ${s}/>
       <path class="d" d="M${-o * 14.8} 9L${-o * 13.6} 40" ${line(3)}/>
-      <path class="d" d="M${-o * 8} 44q${o * 7} 5 ${o * 14} 1" ${line(1.8)} opacity=".5"/>`;
-    const fore = `
+      <path class="d" d="M${-o * 8} 44q${o * 7} 5 ${o * 14} 1" fill="none" stroke="${mix(c.hoodie, '#ffffff', .2)}" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>`;
+    // Pushed-up henley sleeve ending mid-forearm + warm skin forearm + red wrist thread on right wrist
+    const fore = o => `
       <path d="M-8 50q-4 17 8 20q12-3 8-20z" fill="${c.skin}" ${s}/>
       <path class="d" d="M-3 62v5M2 63v5" ${line(1.6)}/>
-      <path class="b" d="M-12 0A12 12 0 0 1 12 0C12.6 18 11.4 34 10.5 47h-21C-11.4 34-12.6 18-12 0z" fill="${c.hoodie}" ${s}/>
-      <path class="d" d="M-7 26q7 4 14 0" ${line(1.8)} opacity=".5"/>
-      <rect x="-12" y="42" width="24" height="11" rx="5" fill="${hoodSh}" ${s}/>
-      <path class="d" d="M-5.5 44.5v6M0 44.5v6M5.5 44.5v6" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round" opacity=".4"/>`;
-    const string = `<path class="d" d="M0 0v24" fill="none" stroke="${c.cream}" stroke-width="3" stroke-linecap="round"/><circle class="d" cx="0" cy="27" r="3" fill="${c.cream}" stroke="${INK}" stroke-width="1.5"/>`;
+      <path d="M-9.5 24h19l-1.5 27h-16z" fill="${c.skin}" ${s}/>
+      ${o > 0 ? `<path class="d" d="M-8.5 45q8.5 2.5 17 0" fill="none" stroke="${wrist}" stroke-width="3.2" stroke-linecap="round"/>` : ''}
+      <path class="b" d="M-12 0A12 12 0 0 1 12 0C12.4 10 11.8 18 11 25h-22C-11.8 18-12.4 10-12 0z" fill="${c.hoodie}" ${s}/>
+      <rect x="-12" y="21" width="24" height="8" rx="4" fill="${hoodSh}" ${s}/>
+      <path class="d" d="M-5.5 22.8v4.5M0 22.8v4.5M5.5 22.8v4.5" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity=".22"/>`;
+    const string = '';
     const eyeArt = d => `<path d="M${-21.5 * d}-44.5Q${-13.5 * d}-52 ${-5 * d}-45.5Q${-5.5 * d}-38 ${-12.5 * d}-37.5Q${-19.5 * d}-37.5 ${-21.5 * d}-44.5z" fill="#fff"/>`;
     const irisArt = x => `
       <ellipse cx="${x}" cy="-43.6" rx="5" ry="5.6" fill="${eye}" stroke="${INK}" stroke-width="1.3"/>
@@ -163,96 +178,158 @@
       <circle cx="${x - 1.9}" cy="-46" r="1.55" fill="#fff"/><circle cx="${x + 1.9}" cy="-41.2" r=".8" fill="#fff"/>`;
 
     return {
-      hood: `<path d="M-33-134Q-39-163 0-165Q39-163 33-134Q0-125-33-134z" fill="${hoodSh}" ${s}/>`,
+      hood: `<path d="M-20-143Q0-152 20-143Q0-136-20-143z" fill="${hoodSh}" ${s}/>`,
       thL: thigh(-1), thR: thigh(1), shL: shin(-1), shR: shin(1),
-      // an open, waist-length jacket over a longer dark tee
+      // Charcoal-black 3-button henley pullover tucked over blue denim waist
       torso: `
-        <path d="M-31-22-34 9Q0 17 34 9L31-22z" fill="${tee}" ${s}/>
-        <path class="b" d="M-38-3C-37-16-32-28-33-42C-34-66-46-86-52-104L-63-120A15 15 0 0 1-48-135Q-32-139-18-146H18Q32-139 48-135A15 15 0 0 1 63-120L52-104C46-86 34-66 33-42C32-28 37-16 38-3Q0 6-38-3z" fill="${c.hoodie}" ${s}/>
-        <path class="d" d="M48-135A15 15 0 0 1 63-120L52-104C46-86 34-66 33-42C32-28 37-16 38-3q-5 1.4-11 2.4C26-16 22-28 23-42C24-70 40-96 42-136z" fill="${hoodSh}"/>
-        <path class="d" d="M-36.6-14H36.6L38-3Q0 6-38-3z" fill="${hoodSh}"/>
-        <path class="d" d="M-36.6-14H36.6" ${line(2)}/>
-        <path class="d" d="M-30-11v8M-23-11v9M23-11v9M30-11v8" ${line(1.2)} opacity=".35"/>
-        <path class="d" d="M-31-45l6 17M31-45l-6 17" ${line(2)} opacity=".7"/>
-        <path class="d" d="M-33-53q6 5 11 1M33-53q-6 5-11 1M-45-93q8 6 13 3" ${line(1.7)} opacity=".45"/>
-        <path class="d" d="M-34-99l-5 5 5 5M-23-99l5 5-5 5M-27-101l-4 14" fill="none" stroke="${c.cream}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path class="d" d="M-9-147C-10-110-12-52-16-2Q0 3 16-2C12-52 10-110 9-147z" fill="${tee}"/>
-        <path class="d" d="M-8-72q8 5 16 0M-10-36q10 5 20 0" fill="none" stroke="${mix(tee, '#ffffff', .2)}" stroke-width="1.6" stroke-linecap="round"/>
-        <path class="d" d="M-9-147C-10-110-12-52-16-2M9-147C10-110 12-52 16-2" ${line(2.2)}/>
-        <path class="d" d="M-21-145C-24-132-18-116-11-106L-10-128C-10.4-136-10-142-9-147z" fill="${hoodSh}" ${s} stroke-width="2.2"/>
-        <path class="d" d="M21-145C24-132 18-116 11-106L10-128C10.4-136 10-142 9-147z" fill="${hoodSh}" ${s} stroke-width="2.2"/>`,
+        <path d="M-31-18-34 10Q0 17 34 10L31-18z" fill="${c.pants}" ${s}/>
+        <path class="b" d="M-37-2C-36-16-32-28-33-42C-34-66-46-86-52-104L-62-120A15 15 0 0 1-47-135Q-30-140-15-146H15Q30-140 47-135A15 15 0 0 1 62-120L52-104C46-86 34-66 33-42C32-28 36-16 37-2Q0 7-37-2z" fill="${c.hoodie}" ${s}/>
+        <path class="d" d="M47-135A15 15 0 0 1 62-120L52-104C46-86 34-66 33-42C32-28 36-16 37-2q-5 1.4-11 2.4C25-16 22-28 23-42C24-70 39-96 41-136z" fill="${hoodSh}"/>
+        <path class="d" d="M-36-12H36L37-2Q0 7-37-2z" fill="${hoodSh}"/>
+        <path class="d" d="M-15-146Q0-134 15-146L11-136Q0-128-11-136z" fill="${c.skin}" ${s} stroke-width="2.2"/>
+        <path class="d" d="M-6-135h12v42Q0-90-6-93z" fill="${hoodSh}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+        <path class="d" d="M0-135v10" ${line(1.8)}/>
+        <circle class="d" cx="0" cy="-120" r="2.2" fill="#3a4152" stroke="${INK}" stroke-width="1.2"/>
+        <circle class="d" cx="0" cy="-110" r="2.2" fill="#3a4152" stroke="${INK}" stroke-width="1.2"/>
+        <circle class="d" cx="0" cy="-100" r="2.2" fill="#3a4152" stroke="${INK}" stroke-width="1.2"/>
+        <path class="d" d="M-31-45l6 17M31-45l-6 17" fill="none" stroke="${mix(c.hoodie, '#ffffff', .18)}" stroke-width="2" stroke-linecap="round"/>
+        <path class="d" d="M-32-54q6 5 11 1M32-54q-6 5-11 1" fill="none" stroke="${mix(c.hoodie, '#ffffff', .18)}" stroke-width="1.7" stroke-linecap="round"/>`,
       strL: string, strR: string,
       mug: `
         <path d="M-4-16q17 0 17 12T-4 8" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
         <path class="d" d="M-4-16q17 0 17 12T-4 8" fill="none" stroke="${c.cream}" stroke-width="3.5" stroke-linecap="round"/>
         <path d="M-34-24h32l-2 36q-14 6-28 0z" fill="${c.cream}" ${s}/>
-        <path class="d" d="M-33.4-10h30.8l-.4 8h-30z" fill="${c.hoodie}"/>
+        <path class="d" d="M-33.4-10h30.8l-.4 8h-30z" fill="${ac}"/>
         <ellipse class="d" cx="-18" cy="-24" rx="16" ry="4.6" fill="#4a2c1a" ${s} stroke-width="2.5"/>
         <g class="steam d" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M-24-34q-6-8 0-15t0-14"/><path d="M-12-36q-6-7 0-13t0-12"/></g>
         <g class="drops d" fill="#4a2c1a" stroke="${INK}" stroke-width="2"><circle cx="-22" cy="-46" r="4.5"/><circle cx="-8" cy="-64" r="3.2"/><circle cx="-30" cy="-72" r="2.6"/></g>`,
-      uaL: upper(-1), uaR: upper(1), faL: fore, faR: fore,
+      uaL: upper(-1), uaR: upper(1), faL: fore(-1), faR: fore(1),
       yostr: `<path class="d" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path class="d" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
       yo: `
-        <circle r="13.5" fill="${c.hoodie}" ${s}/>
+        <circle r="13.5" fill="${ac}" ${s}/>
         <circle class="d" r="8.2" fill="${c.cream}" stroke="${INK}" stroke-width="2"/>
-        <path class="d" d="M-4.6 0a4.6 4.6 0 0 1 4.6-4.6M4.6 0a4.6 4.6 0 0 1-4.6 4.6" fill="none" stroke="${c.hoodie}" stroke-width="2.6" stroke-linecap="round"/>
+        <path class="d" d="M-4.6 0a4.6 4.6 0 0 1 4.6-4.6M4.6 0a4.6 4.6 0 0 1-4.6 4.6" fill="none" stroke="${ac}" stroke-width="2.6" stroke-linecap="round"/>
         <circle class="d" r="1.8" fill="${INK}"/>`,
       head: `
         <path d="M-10-20h20v24q-10 7-20 0z" fill="${c.skin}" ${s}/>
         <path class="d" d="M-8.5-18h17v10q-8.5 7-17 0z" fill="${skinSh}"/>
-        <g class="hairwind"><path d="M-34-88-28-132-16-104-5-148 6-106 19-140 24-102 37-124 33-88z" fill="${c.hair}" ${s}/></g>
-        <path d="M-28-30-42-44-35-47-51-62-40-65-53-85-39-83C-40-98-26-106-14-104L-21-121-4-106 4-125 12-104 29-117 26-99C38-94 46-82 42-68L55-66 42-56 51-46 38-44 43-31 28-30z" fill="${c.hair}" ${s}/>
+        <g class="hairwind"><path d="M-26-78C-24-102-8-108 8-104C22-100 30-88 26-72z" fill="${c.hair}" ${s}/></g>
+        <path d="M-27-44C-30-66-26-88-4-91C18-93 30-76 28-44z" fill="${c.hair}" ${s}/>
         <ellipse cx="-27" cy="-42" rx="4.5" ry="7" fill="${c.skin}" ${s}/><ellipse cx="27" cy="-42" rx="4.5" ry="7" fill="${c.skin}" ${s}/>
         <path d="M-26-54C-27-36-23-24-9-12Q0-5 9-12C23-24 27-36 26-54C26-82-26-82-26-54z" fill="${c.skin}" ${s}/>
         <path class="d" d="M-25-56Q0-45 25-56V-70H-25z" fill="${skinSh}"/>
         <path class="d" d="M25.5-54C26.5-36 22.5-24 9.5-12.5Q17-28 18.5-54z" fill="${skinSh}" opacity=".7"/>
+        <path class="d" d="M-18-26Q-9-12 0-10Q9-12 18-26Q10-16 0-15Q-10-16-18-26z" fill="${skinSh}" opacity=".28"/>
         <g class="d">
           <g class="eyes">${eyeArt(1)}${eyeArt(-1)}<g class="iris">${irisArt(-12.8)}${irisArt(12.8)}</g></g>
           <path class="lash" d="M-24.5-47l3 2.5Q-13.5-52-5-45.5M24.5-47l-3 2.5Q13.5-52 5-45.5" ${line(3)}/>
           <path d="M1-34l-2.5 4.5h3" ${line(1.6)}/>
-          <path class="mouth mouth--smile" d="M-6-23.5q5 3.5 11-1.5l2-1.5" ${line(2.2)}/>
+          <path class="mouth mouth--smile" d="M-7-23.5q7 4.5 14 0" ${line(2.2)}/>
           <g class="mouth mouth--o"><path d="M-6-26q6-4 12 0q0 13-6 13t-6-13z" fill="#5a1f1a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="0" cy="-16.6" rx="3" ry="1.9" fill="#e2685a"/></g>
           <path class="mouth mouth--grin" d="M-9-27q9 4 18 0q-2 11-9 11t-9-11z" fill="#fff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
           <path class="sweat" d="M34-78q6.5 10 0 14q-6.5-4 0-14z" fill="#cfeaff" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
         </g>
-        <path d="M-32-35C-40-68-24-92 0-92C24-92 40-68 32-35L28-54 23-47 17-61 11-50 5-63 0-44-6-61-12-50-18-62-24-48-28-55z" fill="${c.hair}" ${s}/>
+        <path d="M-27-46C-31-72-18-92 3-92C23-92 33-72 28-46L25-60C18-68 10-72 2-71C-8-64-18-60-25-60z" fill="${c.hair}" ${s}/>
+        <path class="d" d="M-24-62Q-8-60 4-70Q15-71 24-60Q14-78-2-77Q-16-76-24-62z" fill="${c.hair}"/>
         <g class="d">
-          <path d="M-23-71q4-7 10-9l-1 5q-4 2-6 7zM-8-82q6-2 11-1l-3 4q-4 0-7 1zM9-81q8 2 12 9l-5-2q-3-4-7-4z" fill="${hairHi}"/>
-          <path d="M0-47l4-19M-12-52l3-17M11-52l1-17M-24-50l1-15M23-49l-2-16M-30-40l-2-18M30-40l2-18" fill="none" stroke="${hairHi}" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>
-          <path class="brow" d="M-22-55l13 3.4M22-55l-13 3.4" ${line(2.4)}/>
+          <path d="M-16-77q10-8 23-4l-4 4q-10-1-17 4z" fill="${hairHi}" opacity=".75"/>
+          <path d="M-8-67q8-3 17-2" fill="none" stroke="${hairHi}" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
+          <path class="brow" d="M-22-55l13 2.5M22-55l-13 2.5" ${line(2.8)}/>
         </g>`,
     };
   }
 
   function coverArt(type, accent) {
     const a = esc(accent);
-    if (type === 'terminal') return `
+    if (type === 'hillclimb') return `
       <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <rect width="400" height="300" fill="#10131b"/>
-        <rect x="26" y="28" width="348" height="244" rx="12" fill="#181c27" stroke="#2a3040"/>
-        <circle cx="48" cy="48" r="5" fill="#ff6b5e"/><circle cx="66" cy="48" r="5" fill="#ffc94a"/><circle cx="84" cy="48" r="5" fill="#57d38c"/>
-        <g font-family="JetBrains Mono, monospace" font-size="15">
-          <text x="46" y="96" fill="#7f8aa3">$ <tspan fill="#fff">kite deploy</tspan> <tspan fill="${a}">--prod</tspan></text>
-          <text x="46" y="126" fill="#57d38c">✓ <tspan fill="#aab4c8">build finished in 1.8s</tspan></text>
-          <text x="46" y="152" fill="#57d38c">✓ <tspan fill="#aab4c8">142 files uploaded</tspan></text>
-          <text x="46" y="178" fill="#57d38c">✓ <tspan fill="#aab4c8">health checks green</tspan></text>
-          <text x="46" y="218" fill="${a}">→ <tspan fill="#fff">live in 4 regions</tspan></text>
+        <rect width="400" height="300" fill="#111927"/>
+        <path d="M0 220C65 180 120 230 185 170S305 110 400 155V300H0Z" fill="#1d3557"/>
+        <path d="M0 245C70 212 135 245 200 198S320 148 400 182V300H0Z" fill="#2a9d8f" opacity=".28"/>
+        <g transform="translate(155 156) rotate(-18)">
+          <rect x="-34" y="-14" width="68" height="24" rx="8" fill="${a}" stroke="#101319" stroke-width="3"/>
+          <rect x="-18" y="-28" width="32" height="16" rx="5" fill="#fff6e2" stroke="#101319" stroke-width="3"/>
+          <circle cx="-22" cy="14" r="11" fill="#14161a" stroke="#fff" stroke-width="3"/>
+          <circle cx="22" cy="14" r="11" fill="#14161a" stroke="#fff" stroke-width="3"/>
         </g>
-        <rect x="46" y="236" width="10" height="18" fill="${a}"/>
+        <g transform="translate(292 78)">
+          <rect x="-46" y="-42" width="92" height="84" rx="12" fill="#182338" stroke="#314569" stroke-width="2"/>
+          <path d="M-16 24v-28M-6 20v-36M4 20v-34M14 22v-24M-16 14h30" fill="none" stroke="${a}" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="-16" cy="-4" r="3.5" fill="#fff"/><circle cx="-6" cy="-16" r="3.5" fill="#fff"/><circle cx="4" cy="-14" r="3.5" fill="#fff"/><circle cx="14" cy="-2" r="3.5" fill="#fff"/>
+        </g>
+        <text x="26" y="44" font-family="JetBrains Mono, monospace" font-size="13" fill="${a}">CV · THROTTLE</text>
       </svg>`;
-    if (type === 'notes') return `
+    if (type === 'puzzle') return `
       <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs><linearGradient id="cvn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16324f"/><stop offset="1" stop-color="#0d1b2e"/></linearGradient></defs>
-        <rect width="400" height="300" fill="url(#cvn)"/>
-        <g transform="rotate(-7 200 150)"><rect x="92" y="62" width="200" height="190" rx="14" fill="#22476d"/></g>
-        <g transform="rotate(4 200 150)"><rect x="104" y="58" width="200" height="190" rx="14" fill="#fffdf8"/>
-          <rect x="126" y="86" width="110" height="12" rx="6" fill="#17324f"/>
-          <rect x="126" y="116" width="156" height="8" rx="4" fill="#c9d3e0"/><rect x="126" y="134" width="140" height="8" rx="4" fill="#c9d3e0"/><rect x="126" y="152" width="150" height="8" rx="4" fill="#c9d3e0"/>
-          <rect x="126" y="186" width="96" height="34" rx="17" fill="${a}"/>
-          <path d="M150 203h48" stroke="#14161a" stroke-width="3" stroke-linecap="round"/>
+        <rect width="400" height="300" fill="#151b2b"/>
+        <g transform="translate(105 56)">
+          <rect x="0" y="0" width="58" height="58" rx="8" fill="#232e48"/><rect x="66" y="0" width="58" height="58" rx="8" fill="#2b3a5c"/>
+          <rect x="132" y="0" width="58" height="58" rx="8" fill="#232e48"/><rect x="0" y="66" width="58" height="58" rx="8" fill="#2b3a5c"/>
+          <rect x="66" y="66" width="58" height="58" rx="8" fill="#101522" stroke="${a}" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <rect x="132" y="66" width="58" height="58" rx="8" fill="#2b3a5c"/><rect x="0" y="132" width="58" height="58" rx="8" fill="#232e48"/>
+          <rect x="66" y="132" width="58" height="58" rx="8" fill="#2b3a5c"/><rect x="132" y="132" width="58" height="58" rx="8" fill="#232e48"/>
+          <g transform="translate(88 46) rotate(7)">
+            <rect x="0" y="0" width="60" height="60" rx="10" fill="${a}" stroke="#fff" stroke-width="3"/>
+            <text x="30" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="22" fill="#14161a">05</text>
+          </g>
+          <circle cx="136" cy="76" r="14" fill="none" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="136" cy="76" r="4" fill="${a}"/>
         </g>
-        <path d="M326 52l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" fill="${a}"/>
-        <path d="M70 214l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fff" opacity=".8"/>
+        <text x="26" y="38" font-family="JetBrains Mono, monospace" font-size="13" fill="#9fb2d4">PINCH · SNAP</text>
+      </svg>`;
+    if (type === 'fruitninja') return `
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="300" fill="#191326"/>
+        <path d="M52 224Q195 162 346 72" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+        <path d="M52 224Q195 162 346 72" fill="none" stroke="${a}" stroke-width="4" stroke-linecap="round"/>
+        <g transform="translate(154 128) rotate(-26)">
+          <path d="M-46 0A46 46 0 0 1 46 0Z" fill="#2a9d8f" stroke="#101319" stroke-width="3"/>
+          <path d="M-38 0A38 38 0 0 1 38 0Z" fill="#ff5a6e"/>
+        </g>
+        <g transform="translate(226 176) rotate(154)">
+          <path d="M-46 0A46 46 0 0 1 46 0Z" fill="#2a9d8f" stroke="#101319" stroke-width="3"/>
+          <path d="M-38 0A38 38 0 0 1 38 0Z" fill="#ff5a6e"/>
+        </g>
+        <circle cx="346" cy="72" r="9" fill="${a}" stroke="#fff" stroke-width="3"/>
+        <text x="26" y="42" font-family="JetBrains Mono, monospace" font-size="13" fill="${a}">BLADE · TRACKER</text>
+      </svg>`;
+    if (type === 'posecoach') return `
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="300" fill="#0d1c22"/>
+        <g stroke="#1b3a44" stroke-width="1">${[60, 120, 180, 240].map(y => `<path d="M0 ${y}H400"/>`).join('')}${[80, 160, 240, 320].map(x => `<path d="M${x} 0V300"/>`).join('')}</g>
+        <g stroke="${a}" stroke-width="4.5" stroke-linecap="round" fill="none">
+          <circle cx="195" cy="64" r="14"/><path d="M195 78v64M154 102l41-10 41 10M154 102l-18 42M236 102l20-34M195 142l-26 52-8 50M195 142l28 48 12 52"/>
+        </g>
+        <g fill="#fff">${[[195,88],[154,102],[236,102],[136,144],[256,68],[169,194],[223,190]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g>
+        <rect x="26" y="24" width="128" height="34" rx="8" fill="#142d36" stroke="${a}" stroke-width="1.5"/>
+        <text x="40" y="46" font-family="JetBrains Mono, monospace" font-size="13" fill="#fff">FORM · <tspan fill="${a}">96%</tspan></text>
+      </svg>`;
+    if (type === 'seepack') return `
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="300" fill="#101729"/>
+        <rect x="34" y="34" width="332" height="232" rx="14" fill="#17223b" stroke="#2a3d66" stroke-width="2"/>
+        <rect x="54" y="56" width="130" height="12" rx="6" fill="#fff"/>
+        <rect x="54" y="78" width="90" height="8" rx="4" fill="#7089ba"/>
+        <rect x="54" y="106" width="136" height="130" rx="10" fill="${a}"/>
+        <rect x="206" y="106" width="136" height="60" rx="10" fill="#233357"/>
+        <rect x="206" y="176" width="136" height="60" rx="10" fill="#233357"/>
+        <path d="M122 146l26 15v30l-26 15-26-15v-30z" fill="#101729" opacity=".88"/>
+        <path d="M96 161l26 15 26-15M122 176v30" stroke="#fff" stroke-width="2.5" fill="none"/>
+        <text x="220" y="141" font-family="JetBrains Mono, monospace" font-size="12" fill="#dbe6ff">TS · NEXT.JS</text>
+        <text x="220" y="211" font-family="JetBrains Mono, monospace" font-size="12" fill="${a}">CATALOG UI →</text>
+      </svg>`;
+    if (type === 'lidar') return `
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="300" fill="#0f1326"/>
+        <g fill="none" stroke-width="2">
+          <path d="M0 190Q90 120 180 175T360 125L400 140" stroke="#53689e"/>
+          <path d="M0 218Q105 148 205 196T400 164" stroke="#7d8bc7"/>
+          <path d="M0 248Q120 176 225 224T400 194" stroke="${a}" stroke-width="2.5"/>
+          <ellipse cx="215" cy="135" rx="92" ry="44" stroke="${a}" stroke-dasharray="4 6" opacity=".7"/>
+          <ellipse cx="215" cy="135" rx="52" ry="24" stroke="#fff" opacity=".6"/>
+        </g>
+        <g fill="${a}">${[[168,128],[194,116],[220,122],[242,138],[214,148],[186,142],[258,124],[152,146]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2"/>`).join('')}</g>
+        <text x="26" y="42" font-family="JetBrains Mono, monospace" font-size="13" fill="${a}">IIRS · ISRO LIDAR</text>
       </svg>`;
     return `
       <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -260,11 +337,6 @@
         <g stroke="#2a3d60" stroke-width="1">${[60, 110, 160, 210, 260].map(y => `<path d="M0 ${y}H400"/>`).join('')}${[50, 120, 190, 260, 330].map(x => `<path d="M${x} 0V300"/>`).join('')}</g>
         <path d="M0 236 60 204l50 16 62-74 58 28 64-78 106-34V300H0z" fill="${a}" opacity=".14"/>
         <path d="M0 236 60 204l50 16 62-74 58 28 64-78 106-34" fill="none" stroke="${a}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="294" cy="96" r="8" fill="#0f1a2e" stroke="${a}" stroke-width="4.5"/>
-        <rect x="24" y="24" width="124" height="54" rx="10" fill="#1a2b4a"/>
-        <rect x="38" y="38" width="46" height="7" rx="3.5" fill="#6f86b3"/><rect x="38" y="54" width="82" height="12" rx="6" fill="#fff"/>
-        <rect x="244" y="126" width="92" height="34" rx="8" fill="#fff"/><rect x="256" y="138" width="46" height="10" rx="5" fill="#0f1a2e"/><circle cx="320" cy="143" r="5" fill="${a}"/>
-        <g fill="#2f4775"><rect x="30" y="262" width="20" height="22" rx="3"/><rect x="58" y="252" width="20" height="32" rx="3"/><rect x="86" y="268" width="20" height="16" rx="3"/></g>
       </svg>`;
   }
 
@@ -273,10 +345,10 @@
     const o = `stroke="#fff" stroke-width="9" stroke-linejoin="round"`;
     const i = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
     return [
-      st('left:8%;top:58%', .1, -8, `<svg viewBox="0 0 100 80"><rect x="8" y="8" width="84" height="64" rx="10" fill="#fff" ${o}/><rect x="8" y="8" width="84" height="64" rx="10" fill="#fff6e2" ${i}/><path d="M8 26h84" ${i} fill="none"/><circle cx="20" cy="17" r="3" fill="${INK}"/><circle cx="30" cy="17" r="3" fill="${INK}"/><path d="M24 40l12 9-12 9M44 58h20" fill="none" ${i} stroke-width="4"/></svg>`),
-      st('right:9%;top:70%', .14, 10, `<svg viewBox="0 0 100 90"><path d="M12 22q0-12 12-12h52q12 0 12 12v34l8 14q4 10-8 10H12q-12 0-8-10l8-14z" fill="#fff" ${o}/><path d="M4 70l8-14h76l8 14q4 10-8 10H12q-12 0-8-10z" fill="#c9d3e0" ${i}/><rect x="12" y="10" width="76" height="52" rx="12" fill="#fff" ${i}/><text x="50" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="22" fill="${INK}">esc</text></svg>`),
-      st('left:13%;top:22%', .06, 6, `<svg viewBox="0 0 130 56"><rect x="6" y="8" width="118" height="40" rx="20" fill="#fff" ${o}/><rect x="6" y="8" width="118" height="40" rx="20" fill="#9be7c4" ${i}/><circle cx="27" cy="28" r="6" fill="#14804a" stroke="${INK}" stroke-width="2.5"/><text x="74" y="35" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="19" fill="${INK}">200 OK</text></svg>`),
-      st('right:25%;top:14%', .08, -12, `<svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="36" fill="#fff" ${o}/><circle cx="45" cy="45" r="36" fill="#ffcf3f" ${i}/><path d="M34 28v34M34 46q0-10 22-12" fill="none" ${i} stroke-width="4"/><circle cx="34" cy="26" r="6" fill="#fff" ${i}/><circle cx="34" cy="64" r="6" fill="#fff" ${i}/><circle cx="58" cy="34" r="6" fill="#fff" ${i}/></svg>`),
+      st('left:4%;top:80%', .1, -8, `<svg viewBox="0 0 100 80"><rect x="8" y="8" width="84" height="64" rx="10" fill="#fff" ${o}/><rect x="8" y="8" width="84" height="64" rx="10" fill="#fff6e2" ${i}/><path d="M8 26h84" ${i} fill="none"/><circle cx="20" cy="17" r="3" fill="${INK}"/><circle cx="30" cy="17" r="3" fill="${INK}"/><path d="M24 40l12 9-12 9M44 58h20" fill="none" ${i} stroke-width="4"/></svg>`),
+      st('right:9%;top:72%', .14, 10, `<svg viewBox="0 0 100 90"><path d="M12 22q0-12 12-12h52q12 0 12 12v34l8 14q4 10-8 10H12q-12 0-8-10l8-14z" fill="#fff" ${o}/><path d="M4 70l8-14h76l8 14q4 10-8 10H12q-12 0-8-10z" fill="#c9d3e0" ${i}/><rect x="12" y="10" width="76" height="52" rx="12" fill="#fff" ${i}/><text x="50" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="22" fill="${INK}">esc</text></svg>`),
+      st('left:5%;top:14%', .06, 6, `<svg viewBox="0 0 130 56"><rect x="6" y="8" width="118" height="40" rx="20" fill="#fff" ${o}/><rect x="6" y="8" width="118" height="40" rx="20" fill="#9be7c4" ${i}/><circle cx="27" cy="28" r="6" fill="#14804a" stroke="${INK}" stroke-width="2.5"/><text x="76" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="16" fill="${INK}">CV · 60fps</text></svg>`),
+      st('right:22%;top:12%', .08, -12, `<svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="36" fill="#fff" ${o}/><circle cx="45" cy="45" r="36" fill="#ffcf3f" ${i}/><path d="M34 28v34M34 46q0-10 22-12" fill="none" ${i} stroke-width="4"/><circle cx="34" cy="26" r="6" fill="#fff" ${i}/><circle cx="34" cy="64" r="6" fill="#fff" ${i}/><circle cx="58" cy="34" r="6" fill="#fff" ${i}/></svg>`),
     ].join('');
   }
 
@@ -838,10 +910,10 @@
     const wrap = $('.game'), cv = $('.game__canvas'), ctx = cv.getContext('2d');
     const scoreEl = $('.foot__score'), bestEl = $('.foot__best'), hint = $('.game__hint');
     const ch = C.character;
-    const PAL = { h: '#e8eef8', s: ch.skin, k: INK, o: ch.hoodie, c: lum(ch.pants) < .42 ? mix(ch.pants, '#ffffff', .5) : ch.pants, w: '#ffffff' };
+    const PAL = { h: ch.hair, s: ch.skin, k: INK, o: ch.hoodie, c: mix(ch.pants, '#ffffff', .25), w: '#ffffff' };
     const TOP = ['...hhhhh...', '..hhhhhhh..', '..hsssssh..', '..sksssks..', '...sssss...', '..ooooooo..', '.ooooooooo.', '.ooooooooo.', '.sooooooos.', '..ooooooo..', '..ccccccc..'];
     const LEGS = [['..ccc.ccc..', '.cc.....cc.', '.ww.....ww.'], ['...ccccc...', '...cc.cc...', '...ww.ww...']];
-    const PX = 3, SW = 11 * PX, SH = 14 * PX, GLYPHS = ['{}', '[]', '<>', '()', '/>', '=>'];
+    const PX = 3, SW = 11 * PX, SH = 14 * PX, GLYPHS = ['{}', '[]', 'AI', '<>', '/>', '=>'];
     let W = 0, H = 104, dpr = 1;
     const g = { mode: 'demo', y: 0, vy: 0, obs: [], next: 260, score: 0, best: 0, deadAt: 0, dist: 0 };
     try { g.best = +localStorage.getItem('portfolio-best') || 0; } catch (e) { /* private mode */ }
@@ -941,16 +1013,29 @@
   }), { threshold: .12 });
   cardsIO.observe($('.cards'));
 
-  // cards tilt toward the cursor
-  if (matchMedia('(hover: hover)').matches && !REDUCED) $$('.card').forEach(card => {
-    const inner = $('.card__inner', card);
-    card.addEventListener('pointermove', e => {
-      const r = card.getBoundingClientRect();
-      inner.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 12).toFixed(2) + 'deg');
-      inner.style.setProperty('--rx', (((e.clientY - r.top) / r.height - .5) * -10).toFixed(2) + 'deg');
-    });
-    card.addEventListener('pointerleave', () => { inner.style.setProperty('--ry', '0deg'); inner.style.setProperty('--rx', '0deg'); });
-  });
+  // cards and pixel portrait tilt toward the cursor
+  if (matchMedia('(hover: hover)').matches && !REDUCED) {
+    const addTilt = (el, inner) => {
+      if (!el || !inner) return;
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        inner.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 12).toFixed(2) + 'deg');
+        inner.style.setProperty('--rx', (((e.clientY - r.top) / r.height - .5) * -10).toFixed(2) + 'deg');
+      });
+      el.addEventListener('pointerleave', () => { inner.style.setProperty('--ry', '0deg'); inner.style.setProperty('--rx', '0deg'); });
+    };
+    $$('.card').forEach(card => addTilt(card, $('.card__inner', card)));
+    const pCard = $('.pixel-card');
+    addTilt(pCard, $('.pixel-card__inner', pCard));
+  }
+
+  // open high-def pixel portrait modal
+  const pCardBtn = $('.pixel-card'), pModal = $('.pixel-modal'), pClose = $('.pixel-modal__close');
+  if (pCardBtn && pModal && typeof pModal.showModal === 'function') {
+    pCardBtn.addEventListener('click', () => pModal.showModal());
+    if (pClose) pClose.addEventListener('click', () => pModal.close());
+    pModal.addEventListener('click', e => { if (e.target === pModal) pModal.close(); });
+  }
 
   // copy the email address
   const copyBtn = $('.contact__copy');
