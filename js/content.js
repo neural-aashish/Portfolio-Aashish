@@ -2,42 +2,88 @@
    Everything you read on the site lives in this one file.
    Change the text, save, refresh. No build step.
 ------------------------------------------------------------------- */
-const yt = id => `https://www.youtube.com/shorts/${id}`;
-const CHANNEL = "https://www.youtube.com/@Ravi_Paribrajak";
+const GH = "https://github.com/neural-aashish";
+const LI = "https://www.linkedin.com/in/aashish-pandey-948b0536b/";
 
 window.PORTFOLIO = {
-  name: "Ravi",                       // the giant word in the hero
-  fullName: "Ravi Paribrajak",        // browser tab title
-  role: "Developer, builder, creator",
+  name: "Aashish",                    // the giant word in the hero
+  fullName: "Aashish Pandey",         // browser tab title
+  role: "Founder & CEO at Sutra · AI, Geospatial & Web",
   startAltitude: 3800,                // metres shown on the altimeter at the top of the page
 
   about: {
     label: "About me",
-    headline: ["I fall for", "strange ideas."],
+    headline: ["I turn data into", "living systems."],
     body:
-      "I'm Ravi, a developer who turns strange ideas into Mac apps, iPhone apps, 3D websites and browser games, " +
-      "then films how they work. Most weeks there's a new build, and every one ships with its source code.",
-    cta: "See what I've built",
+      "I'm Aashish, Founder & CEO at Sutra and a B.Tech AI & Data Science builder in Jaipur. " +
+      "Trained in Geospatial & LiDAR analytics at IIRS/ISRO, I build real-time computer vision apps, intelligent web experiences, and data-driven products.",
+    cta: "Explore what I've built",
+    portrait: {
+      src: "assets/aashish-pixel.webp",
+      alt: "High-definition pixel-art portrait of Aashish Pandey",
+      caption: "Aashish Pandey",
+      badge: "Jaipur · AI & Geospatial",
+    },
   },
 
   work: {
     title: "Selected work.",
-    blurb: "Apps and 3D websites. Each card opens the Short where I show how it works.",
-    // image: a 4:3 picture in assets/work/. Leave it empty and set cover to
-    // "dashboard", "terminal" or "notes" for a drawn placeholder instead.
+    blurb: "Computer vision, AI fitness, geospatial analytics, and web builds. Click any card to inspect the code or project.",
     projects: [
-      { title: "Self-Building Portfolio", kind: "Web, motion", note: "464K views", href: yt("o8c0Uh1O-1A"),
-        text: "My portfolio, built live by a crew of cursors.", image: "assets/work/self-building.jpg", accent: "#ffcf3f" },
-      { title: "Pawtrol", kind: "Mac app", note: "16K views", href: yt("nwAGyixhEfY"),
-        text: "A desktop cat that swats your Reels tabs closed.", image: "assets/work/pawtrol.jpg", accent: "#ffb37a" },
-      { title: "Anthesis", kind: "WebGL flower shop", note: "", href: CHANNEL,
-        text: "Every petal is drawn live and opens as you scroll.", image: "assets/work/anthesis.jpg", accent: "#ffc2d4" },
-      { title: "Face ID for Mac", kind: "Mac app", note: "4.7K views", href: yt("MX5mSfaUOqk"),
-        text: "Unlock a MacBook with your face, notch and all.", image: "assets/work/face-id-mac.jpg", accent: "#a9c1ff" },
-      { title: "Orion Arena", kind: "3D seat picker", note: "5.2K views", href: yt("wwgPPDuKDGU"),
-        text: "Pick a seat in 3D and see your real view first.", image: "assets/work/orion-arena.jpg", accent: "#9be7c4" },
-      { title: "iDrop", kind: "iPhone and Mac", note: "3.9K views", href: yt("rUDblkN2fKw"),
-        text: "Swipe a photo off your iPhone onto your Mac.", image: "assets/work/idrop.jpg", accent: "#d9b8ff" },
+      {
+        title: "Hill Climb Gesture",
+        kind: "OpenCV, MediaPipe",
+        note: "Real-time CV",
+        href: `${GH}/Hand-Controlled-Car-Game`,
+        text: "Webcam hand-tracking turns live finger gestures into throttle and brake game controls.",
+        cover: "hillclimb",
+        accent: "#ffcf3f",
+      },
+      {
+        title: "Gesture Puzzle",
+        kind: "Python, Computer Vision",
+        note: "Pinch controls",
+        href: `${GH}/Puzzle-game`,
+        text: "Pinch to pick, drag, and snap puzzle tiles across the screen using camera tracking.",
+        cover: "puzzle",
+        accent: "#ffb37a",
+      },
+      {
+        title: "Fruit Ninja CV",
+        kind: "Python, MediaPipe",
+        note: "Physics engine",
+        href: `${GH}/fruit-ninja`,
+        text: "Tracks your index finger as a virtual blade with real-time collision physics.",
+        cover: "fruitninja",
+        accent: "#ff9bb3",
+      },
+      {
+        title: "PoseCoach AI",
+        kind: "TensorFlow.js, Web AI",
+        note: "Browser ML",
+        href: `${GH}/Pose-coach`,
+        text: "Real-time browser pose estimation for posture feedback, form tracking, and rep counting.",
+        cover: "posecoach",
+        accent: "#9be7c4",
+      },
+      {
+        title: "See-Pack",
+        kind: "TypeScript, Next.js",
+        note: "Full-stack web",
+        href: `${GH}/See-Pack`,
+        text: "Modern catalog and web storefront engineered cleanly with Next.js and TypeScript.",
+        cover: "seepack",
+        accent: "#a9c1ff",
+      },
+      {
+        title: "Geospatial & LiDAR AI",
+        kind: "IIRS / ISRO",
+        note: "Grade A+",
+        href: LI,
+        text: "Ecosystem remote-sensing and LiDAR spatial analysis powered by AI workflows.",
+        cover: "lidar",
+        accent: "#d9b8ff",
+      },
     ],
   },
 
@@ -46,59 +92,60 @@ window.PORTFOLIO = {
     title: "Experience.",
     items: [
       {
-        when: "October 2026",
-        title: "Speaker, GDG DevFest Noida",
-        org: "My first tech talk",
-        summary: "How I learned by building in public, with live ESP32 demos on stage.",
-        stack: ["ESP32", "Arduino", "Live demos"],
+        when: "Nov 2026 – Present",
+        title: "Founder & CEO",
+        org: "Sutra · Jaipur, India",
+        summary: "Leading product vision and building AI-first, data-driven software solutions.",
+        stack: ["Product Strategy", "AI Systems", "Leadership"],
       },
       {
-        when: "2026 – Present",
-        title: "Freelance Developer",
-        org: "Remote",
-        summary: "Web, AI and IoT projects for clients in Japan, the UK and India.",
-        stack: ["React", "Python", "LLM agents"],
-      },
-      {
-        when: "2025 – Present",
-        title: "Building in public",
-        org: "YouTube and Instagram",
-        summary: "A new build most weeks, filmed and shared. 990K+ views on Shorts so far.",
-        stack: ["Swift", "three.js", "DaVinci Resolve"],
-      },
-      {
-        when: "2024 – Present",
+        when: "Aug 2025 – Present",
         title: "B.Tech, Computer Science",
-        org: "Undergraduate",
-        summary: "Most of my learning still happens after class.",
-        stack: ["Python", "JavaScript", "Arduino"],
+        org: "Rajasthan Technical University, Kota",
+        summary: "Specializing in Artificial Intelligence & Data Science while shipping full-stack and computer vision builds.",
+        stack: ["Python", "MERN Stack", "TensorFlow.js"],
+      },
+      {
+        when: "Oct 2025 – Aug 2026",
+        title: "Data, MongoDB & AI Search",
+        org: "Tata & Deloitte (Forage) · MongoDB · Semrush",
+        summary: "Certified in enterprise data visualization, MongoDB architecture, and technical SEO for AI search.",
+        stack: ["Power BI", "SQL", "MongoDB", "SEO"],
+      },
+      {
+        when: "Jun 2024 – Feb 2026",
+        title: "Geospatial & LiDAR Analysis",
+        org: "IIRS, Indian Space Research Organization (ISRO) · Grade A+",
+        summary: "Completed Geospatial & LiDAR Data for Ecosystem Analysis using remote sensing and AI.",
+        stack: ["LiDAR", "Remote Sensing", "Geospatial AI"],
       },
     ],
   },
 
   contact: {
     label: "Get in touch",
-    headline: ["Let's land", "your next idea"],
-    // Add an email and the big link becomes your address, with a copy button.
-    // While it's empty, the big link is the one below.
-    email: "",
-    primary: { label: "Message me on Instagram", href: "https://www.instagram.com/ravi_paribrajakk/" },
+    headline: ["Let's build", "something smart."],
+    email: "pandeyaashish603@gmail.com",
+    primary: { label: "Connect on LinkedIn", href: LI },
     links: [
-      { label: "YouTube", href: CHANNEL },
-      { label: "Instagram", href: "https://www.instagram.com/ravi_paribrajakk/" },
-      { label: "GitHub", href: "https://github.com/Ravi-paribrajak" },
+      { label: "GitHub", href: GH },
+      { label: "LinkedIn", href: LI },
+      { label: "X", href: "https://x.com/AashishPan13357" },
+      { label: "Instagram", href: "https://instagram.com/retarded_dv" },
     ],
   },
 
-  // Make the character look like you.
+  // Character palette matched to Aashish's uploaded photo
   character: {
-    skin: "#d39a6c",
-    eyes: "#f39a2e",
+    skin: "#d29062",
+    eyes: "#3b2316",
     hair: "#16181d",
-    hoodie: "#ff5a2b",
-    hoodieShade: "#d8431b",
-    pants: "#2b303b",
+    hoodie: "#20242e",
+    hoodieShade: "#14171f",
+    pants: "#2d4c73",
     shoes: "#ffffff",
     cream: "#fff6e2",
+    accent: "#ff5a2b",
+    wristThread: "#d93829",
   },
 };
